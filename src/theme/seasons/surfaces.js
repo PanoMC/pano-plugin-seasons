@@ -10,6 +10,22 @@ export const DEFAULT_SELECTOR =
 export const DEFAULT_SKIP =
   '.modal, .offcanvas, .dropdown-menu, .toast, .tooltip, .popover, [data-no-snow], [data-seasons-ui]';
 const MAX_TARGETS = 40;
+/** Page-top band (px) whose bars (the top navbar, an announcement bar, a header) are never ledges. */
+const TOP_BAND = 200;
+const BAR_SELECTOR = '.navbar, nav, header';
+
+/**
+ * Is this the bar at the top of the page (a fixed / sticky navbar, an announcement bar, the header) or a box glued to
+ * the very top of the page? Snow piling up there looks like a roof on the window edge, so nothing settles on it.
+ * An element an admin marked with `data-snow` / `data-seasons-surface` still collects snow.
+ */
+function isTopBar(el, r, fixed) {
+  if (!el || el.matches('[data-snow], [data-seasons-surface]')) return false;
+  const pageTop = r.top + (globalThis.scrollY || 0);
+  if (pageTop <= 4) return true;
+  if (fixed && r.top < TOP_BAND) return true;
+  return pageTop < TOP_BAND && el.matches(BAR_SELECTOR);
+}
 const MIN_WIDTH = 140;
 const MIN_HEIGHT = 30;
 
@@ -131,7 +147,7 @@ export function createSurfaces(opts = {}) {
       s.top = r.top;
       s.bottom = r.bottom;
       s.width = r.width;
-      s.shown = r.width > 0 && r.top > -30 && r.top < H + 30;
+      s.shown = r.width > 0 && r.top > -30 && r.top < H + 30 && !isTopBar(s.el, r, s.fixed);
     }
     const occluders = targets.filter((s) => s.fixed && s.shown);
     live = [];
