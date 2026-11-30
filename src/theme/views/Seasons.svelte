@@ -16,7 +16,7 @@
 <script>
   import { onMount, tick } from 'svelte';
   import { get } from 'svelte/store';
-  import { _ } from 'svelte-i18n';
+  import { _ } from '@panomc/sdk/utils/language';
   import { page } from '@panomc/sdk/svelte';
   import { api } from '@panomc/sdk/plugin-api';
   import { normalize, scheduled, excluded } from '../seasons/config.js';
